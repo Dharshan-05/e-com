@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Watchlist | Animal Marketplace</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --danger-gradient: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .watchlist-header {
+            background: var(--danger-gradient);
+            color: white;
+            padding: 100px 0 50px;
+            margin-bottom: 50px;
+        }
+        
+        .watchlist-container {
+            max-width: 1200px;
+            margin: 0 auto 50px;
+        }
+        
+        .animal-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .animal-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .animal-image {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+        
+        .remove-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+        
+        .remove-btn:hover {
+            background: #ff4757;
+            color: white;
+            transform: scale(1.1);
+        }
+        
+        .price-tag {
+            position: absolute;
+            bottom: 15px;
+            left: 15px;
+            background: white;
+            color: #667eea;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .empty-watchlist {
+            text-align: center;
+            padding: 80px 20px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff4757;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .btn-view {
+            flex: 1;
+        }
+        
+        .btn-remove {
+            width: 40px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold text-primary" href="index.html">
+                <i class="fas fa-paw me-2"></i>AnimalMarket
+            </a>
+            <div class="navbar-nav ms-auto">
+                <a class="nav-link" href="index.html">Home</a>
+                <a class="nav-link" href="marketplace.html">Marketplace</a>
+                <a class="nav-link" href="sell.html">Sell</a>
+                <a class="nav-link" href="profile.html">Profile</a>
+                <a class="nav-link active position-relative" href="watchlist.html">
+                    <i class="fas fa-heart me-1"></i> Watchlist
+                    <span class="notification-badge" id="watchlistBadge">0</span>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Header -->
+    <div class="watchlist-header">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-3"><i class="fas fa-heart me-3"></i>My Watchlist</h1>
+            <p class="lead mb-0">Save your favorite animals and get notified about price drops</p>
+        </div>
+    </div>
+
+    <!-- Watchlist Content -->
+    <div class="container watchlist-container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="mb-0">Saved Animals (<span id="watchlistCount">0</span>)</h4>
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-danger" onclick="clearWatchlist()" id="clearBtn" disabled>
+                    <i class="fas fa-trash me-2"></i> Clear All
+                </button>
+                <button class="btn btn-primary" onclick="window.location.href='marketplace.html'">
+                    <i class="fas fa-plus me-2"></i> Browse More
+                </button>
+            </div>
+        </div>
+        
+        <!-- Watchlist Grid -->
+        <div class="row g-4" id="watchlistGrid">
+            <!-- Animals will be loaded here -->
+        </div>
+        
+        <!-- Empty State -->
+        <div id="emptyWatchlist" class="empty-watchlist" style="display: none;">
+            <i class="fas fa-heart fa-4x text-muted mb-4"></i>
+            <h3 class="mb-3">Your watchlist is empty</h3>
+            <p class="text-muted mb-4">Add animals to your watchlist to save them for later</p>
+            <a href="marketplace.html" class="btn btn-primary btn-lg">
+                <i class="fas fa-search me-2"></i> Browse Animals
+            </a>
+        </div>
+        
+        <!-- Price Drop Alerts -->
+        <div class="mt-5">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title"><i class="fas fa-bell me-2"></i>Price Drop Alerts</h5>
+                    <p class="card-text">Get notified when prices drop on animals in your watchlist</p>
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="priceAlerts" checked>
+                        <label class="form-check-label" for="priceAlerts">
+                            Enable price drop notifications
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        class WatchlistManager {
+            constructor() {
+                this.watchlist = JSON.parse(localStorage.getItem('watchlist')) || [];
+                this.animals = JSON.parse(localStorage.getItem('animals')) || [];
+                this.initialize();
+            }
+            
+            initialize() {
+                this.loadWatchlist();
+                this.updateWatchlistCount();
+                this.setupEventListeners();
+            }
+            
+            loadWatchlist() {
+                const container = document.getElementById('watchlistGrid');
+                const emptyState = document.getElementById('emptyWatchlist');
+                const clearBtn = document.getElementById('clearBtn');
+                
+                // Get animals in watchlist that are still available
+                const watchlistAnimals = this.animals.filter(animal => 
+                    this.watchlist.includes(animal.id) && !animal.sold
+                );
+                
+                // Update count
+                document.getElementById('watchlistCount').textContent = watchlistAnimals.length;
+                document.getElementById('watchlistBadge').textContent = watchlistAnimals.length;
+                
+                // Show/hide empty state
+                if (watchlistAnimals.length === 0) {
+                    container.innerHTML = '';
+                    emptyState.style.display = 'block';
+                    clearBtn.disabled = true;
+                    return;
+                }
+                
+                emptyState.style.display = 'none';
+                clearBtn.disabled = false;
+                
+                // Render animals
+                let html = '';
+                watchlistAnimals.forEach(animal => {
+                    html += `
+                        <div class="col-lg-3 col-md-4 col-sm-6">
+                            <div class="animal-card">
+                                <div class="position-relative">
+                                    <img src="${animal.image}" class="animal-image" alt="${animal.name}">
+                                    <button class="remove-btn" onclick="watchlistManager.removeFromWatchlist('${animal.id}')">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    <div class="price-tag">₹${animal.price.toLocaleString()}</div>
+                                </div>
+                                <div class="p-3">
+                                    <span class="badge bg-primary mb-2">${animal.category}</span>
+                                    <h6 class="mb-1">${animal.name}</h6>
+                                    <p class="text-muted small mb-2">${animal.breed} • ${animal.age}</p>
+                                    <p class="small mb-3 text-truncate">${animal.description.substring(0, 60)}...</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="text-muted small">
+                                            <i class="fas fa-map-marker-alt me-1"></i>${animal.location}
+                                        </span>
+                                    </div>
+                                    <div class="action-buttons">
+                                        <a href="animal-detail.html?id=${animal.id}" class="btn btn-primary btn-view">
+                                            View Details
+                                        </a>
+                                        <button class="btn btn-outline-danger btn-remove" 
+                                                onclick="watchlistManager.removeFromWatchlist('${animal.id}')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                container.innerHTML = html;
+            }
+            
+            removeFromWatchlist(animalId) {
+                const index = this.watchlist.indexOf(animalId);
+                if (index > -1) {
+                    this.watchlist.splice(index, 1);
+                    localStorage.setItem('watchlist', JSON.stringify(this.watchlist));
+                    this.loadWatchlist();
+                    this.updateWatchlistCount();
+                    this.showNotification('Removed from watchlist', 'info');
+                }
+            }
+            
+            clearWatchlist() {
+                if (confirm('Are you sure you want to clear your entire watchlist?')) {
+                    this.watchlist = [];
+                    localStorage.setItem('watchlist', JSON.stringify(this.watchlist));
+                    this.loadWatchlist();
+                    this.updateWatchlistCount();
+                    this.showNotification('Watchlist cleared', 'info');
+                }
+            }
+            
+            updateWatchlistCount() {
+                // Update badge on navigation if exists on other pages
+                const badges = document.querySelectorAll('#watchlistBadge');
+                const count = this.watchlist.length;
+                badges.forEach(badge => {
+                    badge.textContent = count;
+                    badge.style.display = count > 0 ? 'flex' : 'none';
+                });
+            }
+            
+            showNotification(message, type = 'info') {
+                const alert = document.createElement('div');
+                alert.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+                alert.style.zIndex = '9999';
+                alert.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                document.body.appendChild(alert);
+                
+                setTimeout(() => {
+                    if (alert.parentElement) {
+                        alert.remove();
+                    }
+                }, 3000);
+            }
+            
+            setupEventListeners() {
+                // Price alerts toggle
+                const priceAlertsToggle = document.getElementById('priceAlerts');
+                if (priceAlertsToggle) {
+                    const savedSetting = localStorage.getItem('priceAlerts');
+                    priceAlertsToggle.checked = savedSetting !== 'false';
+                    
+                    priceAlertsToggle.addEventListener('change', (e) => {
+                        localStorage.setItem('priceAlerts', e.target.checked);
+                    });
+                }
+            }
+        }
+        
+        // Initialize watchlist manager
+        const watchlistManager = new WatchlistManager();
+        
+        // Global functions
+        function clearWatchlist() {
+            watchlistManager.clearWatchlist();
+        }
+    </script>
+</body>
+</html>
